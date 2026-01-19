@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Professional Face Rating</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+   
+
+    <style>
+
+        body { font-family: 'Inter', sans-serif; background-attachment: fixed; margin: 0; }
+
+        .gradient-bg { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); }
+
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); }
+
+        .nav-link { opacity: 0.6; transition: 0.3s; position: relative; padding-bottom: 4px; border: none; background: none; cursor: pointer; color: white; }
+
+        .nav-link.active { opacity: 1; color: #facc15; border-bottom: 2px solid #facc15; }
+
+        .image-row { display: flex; overflow-x: auto; gap: 1rem; padding-bottom: 1rem; scrollbar-width: thin; scrollbar-color: #facc15 transparent; }
+
+        .image-row::-webkit-scrollbar { height: 6px; }
+
+        .image-row::-webkit-scrollbar-thumb { background: #facc15; border-radius: 10px; }
+
+        .person-img { flex: 0 0 280px; height: 380px; object-fit: cover; border-radius: 1rem; transition: transform 0.3s ease; background: #2d3748; }
+
+        .person-img:hover { transform: scale(1.03); }
+
+        .rate-btn { transition: all 0.2s ease; cursor: pointer; }
+
+        .rate-btn:hover:not(:disabled) { transform: translateY(-3px); filter: brightness(1.2); }
+
+        .rate-btn:disabled { opacity: 0.3; filter: grayscale(1); cursor: not-allowed; }
+
+        .animate-in { animation: fadeIn 0.5s ease-out forwards; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        /* Mobile Optimization */
+@media (max-width: 640px) {
+    .person-img { flex: 0 0 240px; height: 320px; }
+    .rate-btn { width: 3rem !important; height: 3rem !important; font-size: 1rem; }
+    .nav-link { font-size: 0.85rem; }
+}
+/* Visual for Voted Card */
+.voted-card { border: 2px solid rgba(250, 204, 21, 0.4) !important; opacity: 0.8; }
+
+    </style>
+
+</head>
+
+<body class="gradient-bg min-h-screen text-white">
+
+
+
+    <nav class="sticky top-0 z-50 glass px-6 py-4 mb-8 flex justify-between items-center">
+
+        <h1 class="text-2xl font-bold tracking-tighter">RATE<span class="text-yellow-400">ME</span></h1>
+
+        <div class="space-x-4">
+
+            <button onclick="showPage('rate')" id="btn-rate" class="nav-link active font-semibold">Rate</button>
+
+            <button onclick="showPage('leaderboard')" id="btn-leader" class="nav-link font-semibold">Leaderboard</button>
+
+        </div>
+
+    </nav>
+
+
+
+    <main id="rate-page" class="max-w-5xl mx-auto px-4">
+
+       
+
+        <div class="glass rounded-3xl p-6 mb-12 animate-in" id="card-1">
+
+            <div class="flex justify-between items-center mb-6">
+
+                <h2 class="text-2xl font-bold text-yellow-400">Candidate 1</h2>
+
+                <span class="text-sm bg-white/10 px-3 py-1 rounded-full text-gray-400">5 Images</span>
+
+            </div>
+
+            <div class="image-row">
+
+                <img src="images/p4.1.jpeg" class="person-img" alt="C1-P1">
+
+                <img src="images/p4.2.jpeg" class="person-img" alt="C1-P2">
+
+                <img src="images/p4.3.jpeg" class="person-img" alt="C1-P3">
+
+                <img src="images/p4.4.jpeg" class="person-img" alt="C1-P4">
+
+                <img src="images/p4.5.jpeg" class="person-img" alt="C1-P5">
+
+            </div>
+
+            <div class="mt-8 border-t border-white/10 pt-6">
+
+                <p class="text-center text-gray-300 mb-6">Rate Candidate 1</p>
+
+                <div class="flex justify-center gap-2 md:gap-4">
+
+                    <button onclick="handleVote(1, 1)" class="rate-btn w-12 h-12 rounded-xl font-bold bg-red-500">1</button>
+
+                    <button onclick="handleVote(1, 2)" class="rate-btn w-12 h-12 rounded-xl font-bold bg-orange-500">2</button>
+
+                    <button onclick="handleVote(1, 3)" class="rate-btn w-12 h-12 rounded-xl font-bold bg-yellow-500">3</button>
+
+                    <button onclick="handleVote(1, 4)" class="rate-btn w-12 h-12 rounded-xl font-bold bg-green-500">4</button>
+
+                    <button onclick="handleVote(1, 5)" class="rate-btn w-12 h-12 rounded-xl font-bold bg-blue-500">5</button>
+
+                </div>
+
+                <div id="status-1" class="hidden text-center mt-4 text-green-400 font-bold animate-bounce">Vote Captured!</div>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="glass rounded-3xl p-6 mb-12 animate-in" id="card-2">
+
+            <div class="flex justify-between items-center mb-6">
+
+                <h2 class="text-2xl font-bold text-yellow-400">Candidate 2</h2>
+
+                <span class="text-sm bg-white/10 px-3 py-1 rounded-full text-gray-400">5 Images</span>
+
+            </div>
+
+            <div class="image-row">
+
+                <img src="images/p1.1.jfif" class="person-img" alt="C2-P1">
+
+                <img src="images/p1.2.jfif" class="person-img" alt="C2-P2">
+
+                <img src="images/p1.3.jfif" class="person-img" alt="C2-P3">
+
+                <img src="images/p1.4.jfif" class="person-img" alt="C2-P4">
+
+                <img src="images/p1.5.jfif" class="person-img" alt="C2-P5">
+
+            </div>
+
+            <div class="mt-8 border-t border-white/10 pt-6">
+
+                <p class="text-center text-gray-300 mb-6">Rate Candidate 2</p>
+
+                <div class="flex justify-center gap-2 md:gap-4">
+
+                    <button onclick="handleVote(2, 1)" class="rate-btn w-12 h-12 rounded-xl font-bold bg-red-500">1</button>
+
+                    <button onclick="handleVote(2, 2)" class="rate-btn w-12 h-12 rounded-xl font-bold bg-orange-500">2</button>
+
+                    <button onclick="handleVote(2, 3)" class="rate-btn w-12 h-12 rounded-xl font-bold bg-yellow-500">3</button>
+
+                    <button onclick="handleVote(2, 4)" class="rate-btn w-12 h-12 rounded-xl font-bold bg-green-500">4</button>
+
+                    <button onclick="handleVote(2, 5)" class="rate-btn w-12 h-12 rounded-xl font-bold bg-blue-500">5</button>
+
+                </div>
+
+                <div id="status-2" class="hidden text-center mt-4 text-green-400 font-bold animate-bounce">Vote Captured!</div>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="glass rounded-3xl p-6 mb-12 animate-in" id="card-3">
+
+            <div class="flex justify-between items-center mb-6">
+
+                <h2 class="text-2xl font-bold text-yellow-400">Candidate 3</h2>
+
+            <span class="text-sm bg-white/10 px-3 py-1 rounded-full text-gray-400">5 Images</span>
+
+        </div>
+
+            <div class="image-row">
+
+                <img src="images/p2.1.jfif" class="person-img">
+
+                <img src="images/p2.2.jfif" class="person-img">
+
+                <img src="images/p2.3.jfif" class="person-img">
+
+                <img src="images/p2.4.jfif" class="person-img">
+
+                <img src="images/p2.5.jfif" class="person-img">
+
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-white/10 flex flex-col items-center">
+
+                <p class="text-center text-gray-300 mb-6">Rate Candidate 3</p>
+
+                <div class="flex gap-2">
+
+                    <button onclick="handleVote(3,1)" class="rate-btn w-12 h-12 rounded-xl bg-red-500 font-bold">1</button>
+
+                    <button onclick="handleVote(3,2)" class="rate-btn w-12 h-12 rounded-xl bg-orange-500 font-bold">2</button>
+
+                    <button onclick="handleVote(3,3)" class="rate-btn w-12 h-12 rounded-xl bg-yellow-500 font-bold">3</button>
+
+                    <button onclick="handleVote(3,4)" class="rate-btn w-12 h-12 rounded-xl bg-green-500 font-bold">4</button>
+
+                    <button onclick="handleVote(3,5)" class="rate-btn w-12 h-12 rounded-xl bg-blue-500 font-bold">5</button>
+
+                </div>
+
+                <div id="status-3" class="hidden text-green-400 mt-2">Vote Captured!</div>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="glass rounded-3xl p-6 mb-12 animate-in" id="card-4">
+
+            <div class="flex justify-between items-center mb-6"> <h2 class="text-2xl font-bold text-yellow-400">Candidate 4</h2>
+
+            <span class="text-sm bg-white/10 px-3 py-1 rounded-full text-gray-400">5 Images</span>
+
+         </div>
+
+            <div class="image-row">
+
+                <img src="images/p3.1.jfif" class="person-img">
+
+                <img src="images/p3.2.jfif" class="person-img">
+
+                <img src="images/p3.3.jfif" class="person-img">
+
+                <img src="images/p3.4.jfif" class="person-img">
+
+                <img src="images/p3.5.jfif" class="person-img">
+
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-white/10 flex flex-col items-center">
+
+                <p class="text-center text-gray-300 mb-6">Rate Candidate 4</p>
+
+                <div class="flex gap-2">
+
+                    <button onclick="handleVote(4,1)" class="rate-btn w-12 h-12 rounded-xl bg-red-500 font-bold">1</button>
+
+                    <button onclick="handleVote(4,2)" class="rate-btn w-12 h-12 rounded-xl bg-orange-500 font-bold">2</button>
+
+                    <button onclick="handleVote(4,3)" class="rate-btn w-12 h-12 rounded-xl bg-yellow-500 font-bold">3</button>
+
+                    <button onclick="handleVote(4,4)" class="rate-btn w-12 h-12 rounded-xl bg-green-500 font-bold">4</button>
+
+                    <button onclick="handleVote(4,5)" class="rate-btn w-12 h-12 rounded-xl bg-blue-500 font-bold">5</button>
+
+                </div>
+
+                <div id="status-4" class="hidden text-green-400 mt-2">Vote Captured!</div>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="glass rounded-3xl p-6 mb-12 animate-in" id="card-5">
+
+            <div class="flex justify-between items-center mb-6"> <h2 class="text-2xl font-bold text-yellow-400">Candidate 5</h2>
+
+            <span class="text-sm bg-white/10 px-3 py-1 rounded-full text-gray-400">5 Images</span>
+
+         </div>
+
+            <div class="image-row">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-white/10 flex flex-col items-center">
+
+                <p class="text-center text-gray-300 mb-6">Rate Candidate 5</p>
+
+                <div class="flex gap-2">
+
+                    <button onclick="handleVote(5,1)" class="rate-btn w-12 h-12 rounded-xl bg-red-500 font-bold">1</button>
+
+                    <button onclick="handleVote(5,2)" class="rate-btn w-12 h-12 rounded-xl bg-orange-500 font-bold">2</button>
+
+                    <button onclick="handleVote(5,3)" class="rate-btn w-12 h-12 rounded-xl bg-yellow-500 font-bold">3</button>
+
+                    <button onclick="handleVote(5,4)" class="rate-btn w-12 h-12 rounded-xl bg-green-500 font-bold">4</button>
+
+                    <button onclick="handleVote(5,5)" class="rate-btn w-12 h-12 rounded-xl bg-blue-500 font-bold">5</button>
+
+                </div>
+
+                <div id="status-5" class="hidden text-green-400 mt-2">Vote Captured!</div>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="glass rounded-3xl p-6 mb-12 animate-in" id="card-6">
+
+            <div class="flex justify-between items-center mb-6"> <h2 class="text-2xl font-bold text-yellow-400">Candidate 6</h2>
+
+            <span class="text-sm bg-white/10 px-3 py-1 rounded-full text-gray-400">5 Images</span>
+
+         </div>
+
+            <div class="image-row">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-white/10 flex flex-col items-center">
+
+                <p class="text-center text-gray-300 mb-6">Rate Candidate 6</p>
+
+                <div class="flex gap-2">
+
+                    <button onclick="handleVote(6,1)" class="rate-btn w-12 h-12 rounded-xl bg-red-500 font-bold">1</button>
+
+                    <button onclick="handleVote(6,2)" class="rate-btn w-12 h-12 rounded-xl bg-orange-500 font-bold">2</button>
+
+                    <button onclick="handleVote(6,3)" class="rate-btn w-12 h-12 rounded-xl bg-yellow-500 font-bold">3</button>
+
+                    <button onclick="handleVote(6,4)" class="rate-btn w-12 h-12 rounded-xl bg-green-500 font-bold">4</button>
+
+                    <button onclick="handleVote(6,5)" class="rate-btn w-12 h-12 rounded-xl bg-blue-500 font-bold">5</button>
+
+                </div>
+
+                <div id="status-6" class="hidden text-green-400 mt-2">Vote Captured!</div>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="glass rounded-3xl p-6 mb-12 animate-in" id="card-7">
+
+            <div class="flex justify-between items-center mb-6"> <h2 class="text-2xl font-bold text-yellow-400">Candidate 7</h2>
+
+            <span class="text-sm bg-white/10 px-3 py-1 rounded-full text-gray-400">5 Images</span>
+
+         </div>
+
+            <div class="image-row">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-white/10 flex flex-col items-center">
+
+                <p class="text-center text-gray-300 mb-6">Rate Candidate 7</p>
+
+                <div class="flex gap-2">
+
+                    <button onclick="handleVote(7,1)" class="rate-btn w-12 h-12 rounded-xl bg-red-500 font-bold">1</button>
+
+                    <button onclick="handleVote(7,2)" class="rate-btn w-12 h-12 rounded-xl bg-orange-500 font-bold">2</button>
+
+                    <button onclick="handleVote(7,3)" class="rate-btn w-12 h-12 rounded-xl bg-yellow-500 font-bold">3</button>
+
+                    <button onclick="handleVote(7,4)" class="rate-btn w-12 h-12 rounded-xl bg-green-500 font-bold">4</button>
+
+                    <button onclick="handleVote(7,5)" class="rate-btn w-12 h-12 rounded-xl bg-blue-500 font-bold">5</button>
+
+                </div>
+
+                <div id="status-7" class="hidden text-green-400 mt-2">Vote Captured!</div>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="glass rounded-3xl p-6 mb-12 animate-in" id="card-8">
+
+            <div class="flex justify-between items-center mb-6"> <h2 class="text-2xl font-bold text-yellow-400">Candidate 8</h2>
+
+            <span class="text-sm bg-white/10 px-3 py-1 rounded-full text-gray-400">5 Images</span>
+
+         </div>
+
+            <div class="image-row">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-white/10 flex flex-col items-center">
+
+                <p class="text-center text-gray-300 mb-6">Rate Candidate 8</p>
+
+                <div class="flex gap-2">
+
+                    <button onclick="handleVote(8,1)" class="rate-btn w-12 h-12 rounded-xl bg-red-500 font-bold">1</button>
+
+                    <button onclick="handleVote(8,2)" class="rate-btn w-12 h-12 rounded-xl bg-orange-500 font-bold">2</button>
+
+                    <button onclick="handleVote(8,3)" class="rate-btn w-12 h-12 rounded-xl bg-yellow-500 font-bold">3</button>
+
+                    <button onclick="handleVote(8,4)" class="rate-btn w-12 h-12 rounded-xl bg-green-500 font-bold">4</button>
+
+                    <button onclick="handleVote(8,5)" class="rate-btn w-12 h-12 rounded-xl bg-blue-500 font-bold">5</button>
+
+                </div>
+
+                <div id="status-8" class="hidden text-green-400 mt-2">Vote Captured!</div>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="glass rounded-3xl p-6 mb-12 animate-in" id="card-9">
+
+            <div class="flex justify-between items-center mb-6"> <h2 class="text-2xl font-bold text-yellow-400">Candidate 9</h2>
+
+            <span class="text-sm bg-white/10 px-3 py-1 rounded-full text-gray-400">5 Images</span>
+
+         </div>
+
+            <div class="image-row">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-white/10 flex flex-col items-center">
+
+                <p class="text-center text-gray-300 mb-6">Rate Candidate 9</p>
+
+                <div class="flex gap-2">
+
+                    <button onclick="handleVote(9,1)" class="rate-btn w-12 h-12 rounded-xl bg-red-500 font-bold">1</button>
+
+                    <button onclick="handleVote(9,2)" class="rate-btn w-12 h-12 rounded-xl bg-orange-500 font-bold">2</button>
+
+                    <button onclick="handleVote(9,3)" class="rate-btn w-12 h-12 rounded-xl bg-yellow-500 font-bold">3</button>
+
+                    <button onclick="handleVote(9,4)" class="rate-btn w-12 h-12 rounded-xl bg-green-500 font-bold">4</button>
+
+                    <button onclick="handleVote(9,5)" class="rate-btn w-12 h-12 rounded-xl bg-blue-500 font-bold">5</button>
+
+                </div>
+
+                <div id="status-9" class="hidden text-green-400 mt-2">Vote Captured!</div>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="glass rounded-3xl p-6 mb-12 animate-in" id="card-10">
+
+            <div class="flex justify-between items-center mb-6"> <h2 class="text-2xl font-bold text-yellow-400">Candidate 10</h2>
+
+            <span class="text-sm bg-white/10 px-3 py-1 rounded-full text-gray-400">5 Images</span>
+
+        </div>
+
+            <div class="image-row">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+                <img src="IMAGE_URL_HERE" class="person-img">
+
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-white/10 flex flex-col items-center">
+
+                <p class="text-center text-gray-300 mb-6">Rate Candidate 10</p>
+
+                <div class="flex gap-2">
+
+                    <button onclick="handleVote(10,1)" class="rate-btn w-12 h-12 rounded-xl bg-red-500 font-bold">1</button>
+
+                    <button onclick="handleVote(10,2)" class="rate-btn w-12 h-12 rounded-xl bg-orange-500 font-bold">2</button>
+
+                    <button onclick="handleVote(10,3)" class="rate-btn w-12 h-12 rounded-xl bg-yellow-500 font-bold">3</button>
+
+                    <button onclick="handleVote(10,4)" class="rate-btn w-12 h-12 rounded-xl bg-green-500 font-bold">4</button>
+
+                    <button onclick="handleVote(10,5)" class="rate-btn w-12 h-12 rounded-xl bg-blue-500 font-bold">5</button>
+
+                </div>
+
+                <div id="status-10" class="hidden text-green-400 mt-2">Vote Captured!</div>
+
+            </div>
+
+        </div>
+
+
+
+    </main>
+
+
+
+    <section id="leaderboard-page" class="max-w-5xl mx-auto px-4 hidden">
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+
+            <div class="glass p-6 rounded-3xl">
+
+                <h3 class="text-xl font-bold mb-4 text-yellow-400">Average Scores</h3>
+
+                <canvas id="avgChart"></canvas>
+
+            </div>
+
+            <div class="glass p-6 rounded-3xl">
+
+                <h3 class="text-xl font-bold mb-4 text-yellow-400">Rating Distribution</h3>
+
+                <div class="max-w-[300px] mx-auto"><canvas id="distChart"></canvas></div>
+
+            </div>
+
+        </div>
+
+        <div class="glass rounded-3xl overflow-hidden mb-20">
+
+            <table class="w-full text-left">
+
+                <thead class="bg-white/10">
+
+                    <tr><th class="p-4">Rank</th><th class="p-4">Name</th><th class="p-4 text-center">Avg Rating</th><th class="p-4 text-right">Total Votes</th></tr>
+
+                </thead>
+
+                <tbody id="leaderboard-table-body"></tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+
+    <script>
+        // LocalStorage থেকে আগের ভোটের তথ্য নেওয়া
+let userVotesData = JSON.parse(localStorage.getItem('myFaceRatings')) || {};
+
+// পেজ লোড হওয়ার সময় আগের ভোটগুলো চেক করা
+window.onload = () => {
+    Object.keys(userVotesData).forEach(id => {
+        applyVotedStatus(id);
+        // ডাটাতে ইউজারের ভোট যোগ করা (লিডারবোর্ডের জন্য)
+        const person = people.find(p => p.id == id);
+        if(person) person.votes.push(userVotesData[id]);
+    });
+};
+
+        // Data Structure
+
+        let people = Array.from({ length: 10 }, (_, i) => ({
+
+            id: i + 1,
+
+            name: `Candidate ${i + 1}`,
+
+            votes: [Math.floor(Math.random() * 2) + 3]
+
+        }));
+
+
+
+        let userVoted = [];
+
+        let charts = {};
+
+
+
+        function handleVote(id, value) {
+    if(userVotesData[id]) return; // আগে ভোট দিলে আর কাজ করবে না
+
+    // LocalStorage-এ সেভ করা
+    userVotesData[id] = value;
+    localStorage.setItem('myFaceRatings', JSON.stringify(userVotesData));
+
+    // ডাটা আপডেট
+    const person = people.find(p => p.id === id);
+    person.votes.push(value);
+
+    applyVotedStatus(id);
+}
+
+// বাটন ডিজাবেল করার আলাদা ফাংশন
+function applyVotedStatus(id) {
+    const card = document.getElementById(`card-${id}`);
+    if (card) {
+        card.classList.add('voted-card');
+        const buttons = card.querySelectorAll('.rate-btn');
+        buttons.forEach(btn => btn.disabled = true);
+        const status = document.getElementById(`status-${id}`);
+        if(status) status.classList.remove('hidden');
+    }
+}
+
+
+
+        function showPage(page) {
+
+            document.getElementById('rate-page').classList.toggle('hidden', page !== 'rate');
+
+            document.getElementById('leaderboard-page').classList.toggle('hidden', page !== 'leaderboard');
+
+            document.getElementById('btn-rate').classList.toggle('active', page === 'rate');
+
+            document.getElementById('btn-leader').classList.toggle('active', page === 'leaderboard');
+
+            if(page === 'leaderboard') updateLeaderboard();
+
+        }
+
+
+
+        function getScore(p) {
+
+            return (p.votes.reduce((a, b) => a + b, 0) / p.votes.length).toFixed(1);
+
+        }
+
+
+
+        function updateLeaderboard() {
+
+            const sorted = [...people].sort((a,b) => getScore(b) - getScore(a));
+
+            document.getElementById('leaderboard-table-body').innerHTML = sorted.map((p, i) => `
+
+                <tr class="border-b border-white/5">
+
+                    <td class="p-4 font-bold text-yellow-400">#${i + 1}</td>
+
+                    <td class="p-4">${p.name}</td>
+
+                    <td class="p-4 text-center font-bold">${getScore(p)}</td>
+
+                    <td class="p-4 text-right text-gray-400">${p.votes.length}</td>
+
+                </tr>
+
+            `).join('');
+
+            renderCharts();
+
+        }
+
+
+
+        function renderCharts() {
+
+            const ctx1 = document.getElementById('avgChart').getContext('2d');
+
+            const ctx2 = document.getElementById('distChart').getContext('2d');
+
+            if(charts.c1) charts.c1.destroy();
+
+            if(charts.c2) charts.c2.destroy();
+
+
+
+            charts.c1 = new Chart(ctx1, {
+
+                type: 'bar',
+
+                data: {
+
+                    labels: people.map(p => p.name),
+
+                    datasets: [{ label: 'Score', data: people.map(p => getScore(p)), backgroundColor: '#facc15' }]
+
+                },
+
+                options: { scales: { y: { beginAtZero: true, max: 5 } } }
+
+            });
+
+
+
+            const dist = [1,2,3,4,5].map(v => people.reduce((acc, p) => acc + p.votes.filter(x => x === v).length, 0));
+
+            charts.c2 = new Chart(ctx2, {
+
+                type: 'pie',
+
+                data: {
+
+                    labels: ['1★','2★','3★','4★','5★'],
+
+                    datasets: [{ data: dist, backgroundColor: ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6'] }]
+
+                }
+
+            });
+
+        }
+
+    </script>
+
+</body>
+
+</html> 
